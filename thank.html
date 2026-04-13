@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Thank You!</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: white;
+      text-align: center;
+    }
+
+    .card {
+      background: #111;
+      color: white;
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(0, 255, 200, 0.8);
+      animation: pop 1s ease;
+    }
+
+    h1 {
+      font-size: 48px;
+      color: #00ff99;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 20px;
+      margin-bottom: 25px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin-top: 20px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      background: #0f0;
+      color: #000;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #00cc77;
+      transform: scale(1.1);
+    }
+
+    @keyframes pop {
+      from {
+        transform: scale(0);
+        opacity: 0
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>🎉 Level Complete! 🎉</h1>
+    <p>YOUR CHESS GAME HAS ENDED.</p><br>
+    <button onclick="playagain()">Play Again</button>
+  </div>
+  <script>
+    function playagain() {
+      window.location.href = "CHESS1.html";
+    }
+  </script>
+</body>
+</htm

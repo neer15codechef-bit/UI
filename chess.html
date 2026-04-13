@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Full AI Chess Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --white-color: #f0d9b5;
+      --black-color: #b58863;
+    }
+
+    body[data-theme="dark"] {
+      --white-color: #ccc;
+      --black-color: #333;
+    }
+
+    body[data-theme="blue"] {
+      --white-color: #aaf;
+      --black-color: #55f;
+    }
+
+    body {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at top, #1e3c72, #0f2027);
+      color: white;
+      height: 100vh;
+      overflow: hidden;
+      perspective: 1200px;
+    }
+
+    h2 {
+      margin: 10px;
+    }
+
+    #controls {
+      margin-bottom: 5px;
+      text-align: center;
+    }
+
+    #controls button,
+    #controls select {
+      margin: 3px;
+      padding: 6px;
+      cursor: pointer;
+    }
+
+    #status {
+      margin: 5px;
+      font-size: 16px;
+    }
+
+    #board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      aspect-ratio: 1 / 1;
+      width: min(90vmin, 420px);
+      padding: 12px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #2b2b2b, #1a1a1a);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), inset 0 0 12px rgba(255, 255, 255, 0.08);
+      transform: rotateX(14deg);
+      transform-style: preserve-3d;
+    }
+
+    .square {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      aspect-ratio: 1 / 1;
+      font-size: clamp(26px, 6vmin, 40px);
+      cursor: pointer;
+      user-select: none;
+      border-radius: 6px;
+      box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .square.white {
+      background: var(--white-color);
+      color: #000;
+    }
+
+    .square.black {
+      background: var(--black-color);
+      color: #111;
+    }
+
+    .square:hover {
+      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.35), 0 6px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .square.selected {
+      outline: 3px solid #ff9800;
+      box-shadow: 0 0 10px rgba(255, 152, 0, 0.8), inset 0 0 8px rgba(255, 152, 0, 0.6);
+    }
+
+    .square.legal {
+      outline: 3px solid #00ff99;
+    }
+
+    .square.check {
+      outline: 3px solid red;
+      box-shadow: 0 0 18px rgba(255, 0, 0, 0.9);
+    }
+
+    .piece {
+      pointer-events: none;
+    }
+
+    #promotionBox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    #promotionBox div {
+      background: #222;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+    }
+
+    #gameResult {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    #gameResult.show {
+      display: flex;
+    }
+
+    .resultBox {
+      background: linear-gradient(145deg, #1e3c72, #2a5298);
+      padding: 30px 40px;
+      border-radius: 20px;
+      text-align: center;
+      color: white;
+      box-shadow: 0 0 30px rgba(0, 255, 200, 0.7);
+    }
+  </style>
+</head>
+
+<body data-theme="classic">
+  <h2>♟️ Full AI Chess</h2>
+  <div id="controls">
+    <button onclick="setMode('off')">Human vs Human</button>
+    <button onclick="setMode('white')">AI vs Human</button>
+    <button onclick="setMode('black')">Human vs AI</button>
+    <button onclick="setMode('both')">AI vs AI</button>
+    <button onclick="undoMove()">Undo</button>
+    <select id="theme" onchange="setTheme(this.value)">
+      <option value="classic">Classic</option>
+      <option value="dark">Dark</option>
+      <option value="blue">Blue</option>
+    </select>
+  </div>
+  <div id="status">White's Turn</div>
+  <div id="board"></div>
+  <div id="promotionBox">
+    <div>
+      <h2>Promote Pawn</h2><button onclick="promote('q')">Queen</button><button
+        onclick="promote('r')">Rook</button><button onclick="promote('b')">Bishop</button><button
+        onclick="promote('n')">Knight</button>
+    </div>
+  </div>
+  <div id="gameResult">
+    <div class="resultBox" id="resultText"></div>
+  </div>
+  <script>
+    const boardEl = document.getElementById('board');
+    const statusEl = document.getElementById('status');
+    const piecesUnicode = { r: '♜', n: '♞', b: '♝', q: '♛', k: '♚', p: '♟', R: '♖', N: '♘', B: '♗', Q: '♕', K: '♔', P: '♙' };
+
+    let board = [
+      ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'],
+      ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p'],
+      ['', '', '', '', '', '', '', ''],
+      ['', '', '', '', '', '', '', ''],
+      ['', '', '', '', '', '', '', ''],
+      ['', '', '', '', '', '', '', ''],
+      ['P', 'P', 'P', 'P', 'P', 'P', 'P', 'P'],
+      ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R']
+    ];
+
+    let selected = null, whiteTurn = true, moveHistory = [], promotionData = null, aiMode = 'off';
+
+    function setMode(mode) { aiMode = mode; drawBoard(); statusEl.textContent = (whiteTurn ? 'White' : 'Black') + "'s Turn"; if ((aiMode === 'white' && whiteTurn) || (aiMode === 'black' && !whiteTurn) || aiMode === 'both') setTimeout(aiMove, 400); }
+    function setTheme(name) { document.body.setAttribute('data-theme', name); }
+    function isWhite(p) { return p === p.toUpperCase(); }
+    function copyBoard(b) { return b.map(r => r.slice()); }
+    function undoMove() { if (moveHistory.length === 0) return; const last = moveHistory.pop(); board = copyBoard(last.board); whiteTurn = last.turn; drawBoard(); }
+
+    function getPieceMoves(r, c) {
+      const p = board[r][c]; if (!p) return []; const moves = []; const type = p.toLowerCase();
+      const dirs = { r: [[1, 0], [-1, 0], [0, 1], [0, -1]], b: [[1, 1], [1, -1], [-1, 1], [-1, -1]], q: [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], k: [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], n: [[2, 1], [1, 2], [2, -1], [1, -2], [-2, 1], [-1, 2], [-2, -1], [-1, -2]] };
+      if (type === 'p') { const dir = isWhite(p) ? -1 : 1; if (r + dir >= 0 && r + dir < 8 && board[r + dir][c] === '') moves.push([r + dir, c]); if (r + dir >= 0 && r + dir < 8 && c > 0 && board[r + dir][c - 1] && isWhite(board[r + dir][c - 1]) !== isWhite(p)) moves.push([r + dir, c - 1]); if (r + dir >= 0 && r + dir < 8 && c < 7 && board[r + dir][c + 1] && isWhite(board[r + dir][c + 1]) !== isWhite(p)) moves.push([r + dir, c + 1]); }
+      else { dirs[type].forEach(d => { let nr = r + d[0], nc = c + d[1]; while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) { if (board[nr][nc] === '') moves.push([nr, nc]); else { if (isWhite(board[nr][nc]) !== isWhite(p)) moves.push([nr, nc]); break; } if (['k', 'n'].includes(type)) break; nr += d[0]; nc += d[1]; } }) } return moves;
+    }
+
+    function getKingPosition(turn) { for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = board[r][c]; if (p && p.toLowerCase() === 'k' && isWhite(p) === turn) return { r, c }; } return null; }
+    function isKingInCheck(turn) { const king = getKingPosition(turn); if (!king) return false; const enemyMoves = getAllMoves(!turn); return enemyMoves.some(m => m.dr === king.r && m.dc === king.c); }
+    function isInsufficientMaterial() { const pieces = []; for (let r = 0; r < 8; r++)for (let c = 0; c < 8; c++)if (board[r][c]) pieces.push(board[r][c].toLowerCase()); if (pieces.length === 2 && pieces.every(p => p === 'k')) return true; if (pieces.length === 3 && pieces.includes('k') && (pieces.includes('b') || pieces.includes('n'))) return true; return false; }
+    function getAllMoves(turn) { const moves = []; for (let r = 0; r < 8; r++)for (let c = 0; c < 8; c++) { const p = board[r][c]; if (p && isWhite(p) === turn) getPieceMoves(r, c).forEach(m => moves.push({ sr: r, sc: c, dr: m[0], dc: m[1] })); } return moves; }
+
+    function movePiece(sr, sc, dr, dc) { const p = board[sr][sc]; if (!p) return false; const moves = getPieceMoves(sr, sc); if (!moves.some(m => m[0] === dr && m[1] === dc && isMoveSafe(sr, sc, dr, dc))) return false; moveHistory.push({ board: copyBoard(board), turn: whiteTurn }); board[dr][dc] = board[sr][sc]; board[sr][sc] = ''; if (checkPromotion(dr, dc, board[dr][dc])) { drawBoard(); return true; } whiteTurn = !whiteTurn; statusEl.textContent = (whiteTurn ? 'White' : 'Black') + "'s Turn"; drawBoard(); checkGameEndWrapper(); if ((aiMode === 'white' && whiteTurn) || (aiMode === 'black' && !whiteTurn) || aiMode === 'both') setTimeout(aiMove, 400); return true; }
+    function checkPromotion(dr, dc, piece) { if (piece.toLowerCase() === 'p' && (dr === 0 || dr === 7)) { promotionData = { r: dr, c: dc, white: isWhite(piece) }; document.getElementById('promotionBox').style.display = 'flex'; return true; } return false; }
+    function promote(type) { if (!promotionData) return; const piece = promotionData.white ? type.toUpperCase() : type.toLowerCase(); board[promotionData.r][promotionData.c] = piece; promotionData = null; document.getElementById('promotionBox').style.display = 'none'; drawBoard(); checkGameEndWrapper(); }
+
+    function isMoveSafe(sr, sc, dr, dc) { const backup = copyBoard(board); const movingPiece = board[sr][sc]; board[dr][dc] = movingPiece; board[sr][sc] = ''; const safe = !isKingInCheck(isWhite(movingPiece)); board = backup; return safe; }
+
+    function handleClick(r, c) { if (promotionData) return; if ((aiMode === 'both') || (aiMode === 'white' && whiteTurn) || (aiMode === 'black' && !whiteTurn)) return; const piece = board[r][c]; if (selected) { movePiece(selected.r, selected.c, r, c); selected = null; } else if (piece && isWhite(piece) === whiteTurn) selected = { r, c }; drawBoard(); }
+    function drawBoard() { boardEl.innerHTML = ''; for (let r = 0; r < 8; r++) { for (let c = 0; c < 8; c++) { const sq = document.createElement('div'); sq.className = 'square ' + ((r + c) % 2 === 0 ? 'white' : 'black'); const p = board[r][c]; if (p) sq.textContent = piecesUnicode[p]; if (selected && selected.r === r && selected.c === c) sq.classList.add('selected'); sq.onclick = () => handleClick(r, c); boardEl.appendChild(sq); } } }
+
+    function showResult(message) {
+      console.log(message);
+      alert(message);
+      window.location.href = "thanks.html";
+    }
+
+    function checkGameEndWrapper() {
+      if (isInsufficientMaterial()) {
+        showResult("Match Draw 🤝 (Insufficient Material)");
+        return true;
+      }
+
+      const moves = getAllMoves(whiteTurn);
+
+      if (moves.length === 0 && isKingInCheck(whiteTurn)) {
+        showResult((whiteTurn ? "Black" : "White") + " Wins 🏆 (Checkmate)");
+        return true;
+      }
+
+      if (moves.length === 0 && !isKingInCheck(whiteTurn)) {
+        showResult("Match Draw 🤝 (Stalemate)");
+        return true;
+      }
+
+      return false;
+    }
+
+
+    function aiMove() { const legalMoves = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = board[r][c]; if (p && isWhite(p) === whiteTurn) { getPieceMoves(r, c).forEach(m => { if (isMoveSafe(r, c, m[0], m[1])) legalMoves.push({ sr: r, sc: c, dr: m[0], dc: m[1] }); }); } } if (legalMoves.length === 0) return; const move = legalMoves[Math.floor(Math.random() * legalMoves.length)]; movePiece(move.sr, move.sc, move.dr, move.dc); }
+
+    whiteTurn = true; statusEl.textContent = "White's Turn"; drawBoard();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Snake Pro Game</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        :root {
+            --bg: #000;
+            --board: #111;
+            --snake: #00ff99;
+            --food: red;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: white;
+            font-family: Segoe UI, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            touch-action: none;
+            padding-bottom: 20px;
+            overflow: hidden;
+
+        }
+
+        h2 {
+            color: var(--snake);
+        }
+
+        canvas {
+            background: #111;
+            border: 4px solid #00ff99;
+            border-radius: 12px;
+            display: block;
+            margin: 10px auto;
+            margin-bottom: 10px;
+            max-width: 400px;
+            max-height: 400px;
+        }
+
+        button,
+        select {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 20px;
+            margin: 5px;
+            font-size: 15px;
+        }
+
+        .controls {
+            margin-top: 10px;
+            padding-bottom: 15px;
+        }
+
+
+        .controls button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 22px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>🐍 Snake Pro</h2>
+    <p id="info">Press Start</p>
+
+    <button onclick="startGame()">▶ Start</button>
+    <button onclick="pauseGame()">⏸ Pause</button>
+    <button onclick="stopGame()">⏹ Stop</button>
+    <button onclick="setAI(true)">🤖 AI ON</button>
+    <button onclick="setAI(false)">🚫 AI OFF</button>
+
+
+    <br>
+    <select onchange="changeTheme(this.value)">
+        <option value="dark">🌑 Dark</option>
+        <option value="light">🌕 Light</option>
+        <option value="neon">🌈 Neon</option>
+    </select>
+
+    <canvas id="game"></canvas>
+
+    <div class="controls">
+        <button ontouchstart="changeDir('UP'); return false;">⬆️</button><br>
+        <button ontouchstart="changeDir('LEFT'); return false;">⬅️</button>
+        <button ontouchstart="changeDir('DOWN'); return false;">⬇️</button>
+        <button ontouchstart="changeDir('RIGHT'); return false;">➡️</button>
+    </div>
+
+    <audio id="levelSound" src="levelup.mp3"></audio>
+
+    <script>
+
+        const canvas = document.getElementById("game");
+        const ctx = canvas.getContext("2d");
+        let box, snake, food, dir, score, level;
+
+        const INITIAL_SNAKE_LENGTH = 1;
+
+        function resetSnake() {
+            snake = [];
+            for (let i = 0; i < INITIAL_SNAKE_LENGTH; i++) {
+                snake.push({
+                    x: box * (10 - i),
+                    y: box * 10
+                });
+            }
+            dir = "RIGHT";
+        }
+
+        let game = null, paused = false, aiMode = false;
+        let speed = 220;
+        const MAX_LEVEL = 5, SCORE_PER_LEVEL = 11;
+
+        let highScore = localStorage.getItem("snakeHighScore") || 0;
+
+        function resize() {
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+
+            const reservedHeight = 200; 
+
+            let size = Math.min(
+                screenWidth - 20,
+                screenHeight - reservedHeight
+            );
+
+            box = Math.floor(size / 20);
+            canvas.width = box * 20;
+            canvas.height = box * 20;
+        }
+
+
+        resize(); addEventListener("resize", resize);
+
+        function startGame() {
+            if (game) return;
+            resetSnake();
+            food = randomFood();
+            dir = "RIGHT"; score = 0; level = 1;
+            speed = 220; paused = false; aiMode = false;
+            game = setInterval(draw, speed);
+        }
+
+        function pauseGame() { paused = !paused; }
+        function stopGame() {
+            clearInterval(game); game = null;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            info.innerText = "Game Stopped";
+        }
+
+        function changeDir(d) {
+            if (!game || aiMode) return;
+
+            if (d === "LEFT" && dir !== "RIGHT") dir = d;
+            if (d === "RIGHT" && dir !== "LEFT") dir = d;
+            if (d === "UP" && dir !== "DOWN") dir = d;
+            if (d === "DOWN" && dir !== "UP") dir = d;
+        }
+
+
+        function randomFood() {
+            return {
+                x: Math.floor(Math.random() * 20) * box,
+                y: Math.floor(Math.random() * 20) * box
+            };
+        }
+
+        function setAI(state) {
+            aiMode = state;
+            info.innerText = aiMode
+                ? "🤖 AI Mode ON "
+                : "🎮 Manual Mode ON ";
+        }
+
+
+        function aiMove() {
+            let h = snake[0];
+            if (food.x > h.x) dir = "RIGHT";
+            else if (food.x < h.x) dir = "LEFT";
+            else if (food.y > h.y) dir = "DOWN";
+            else if (food.y < h.y) dir = "UP";
+        }
+
+        function checkLevelComplete() {
+            if (score >= SCORE_PER_LEVEL) {
+                if (level < MAX_LEVEL) {
+
+                    localStorage.setItem("nextLevel", level + 1);
+                    localStorage.setItem("nextSpeed", speed - 30);
+
+                    window.location.href = "win.html";
+                } else {
+
+                    window.location.href = "finalwin.html";
+                }
+            }
+        }
+
+        function draw() {
+            if (paused) return;
+            if (aiMode) aiMove();
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            snake.forEach((p, i) => {
+                ctx.fillStyle = i == 0 ? "lime" : "green";
+                ctx.fillRect(p.x, p.y, box, box);
+            });
+
+            ctx.fillStyle = "red";
+            ctx.fillRect(food.x, food.y, box, box);
+
+            let head = { ...snake[0] };
+            if (dir === "LEFT") head.x -= box;
+            if (dir === "RIGHT") head.x += box;
+            if (dir === "UP") head.y -= box;
+            if (dir === "DOWN") head.y += box;
+
+            if (head.x === food.x && head.y === food.y) {
+                score++;
+                food = randomFood();
+
+                levelSound.play();
+                navigator.vibrate?.(200);
+
+                checkLevelComplete();
+            } else {
+                snake.pop();
+            }
+
+
+            if (head.x < 0 || head.y < 0 ||
+                head.x >= canvas.width || head.y >= canvas.height ||
+                snake.some(p => p.x === head.x && p.y === head.y)) {
+                if (score > highScore) {
+                    localStorage.setItem("snakeHighScore", score);
+                }
+                navigator.vibrate?.([300, 150, 300]);
+                alert("Game Over 😢");
+                stopGame(); return;
+            }
+
+            snake.unshift(head);
+            info.innerText = `Score:${score} | Level:${level} | High:${highScore}`;
+        }
+
+        window.onload = () => {
+            const savedLevel = localStorage.getItem("nextLevel");
+            const savedSpeed = localStorage.getItem("nextSpeed");
+
+            if (savedLevel) {
+                level = parseInt(savedLevel);      // ← localStorage se next level
+                speed = parseInt(savedSpeed);      // ← speed maintain
+                score = 0;
+                localStorage.removeItem("nextLevel");
+                localStorage.removeItem("nextSpeed");
+            } else {
+                level = 1; speed = 220; score = 0;  // default first level
+            }
+
+            resetSnake();
+            food = randomFood();
+            game = setInterval(draw, speed);
+        };
+
+
+        function changeTheme(t) {
+            if (t === "dark") {
+                document.documentElement.style.setProperty("--bg", "#000");
+                document.documentElement.style.setProperty("--board", "#111");
+                document.documentElement.style.setProperty("--snake", "#00ff99");
+            }
+            if (t === "light") {
+                document.documentElement.style.setProperty("--bg", "#eee");
+                document.documentElement.style.setProperty("--board", "#fff");
+                document.documentElement.style.setProperty("--snake", "#009900");
+            }
+            if (t === "neon") {
+                document.documentElement.style.setProperty("--bg", "#020024");
+                document.documentElement.style.setProperty("--board", "#000");
+                document.documentElement.style.setProperty("--snake", "#ff00ff");
+            }
+        }
+
+        document.addEventListener("keydown", e => {
+            if (aiMode) return;
+
+            if (e.key === "ArrowLeft") changeDir("LEFT");
+            if (e.key === "ArrowRight") changeDir("RIGHT");
+            if (e.key === "ArrowUp") changeDir("UP");
+            if (e.key === "ArrowDown") changeDir("DOWN");
+        });
+
+        document.addEventListener("touchmove", function (e) {
+            e.preventDefault();
+        }, { passive: false });
+
+
+    </script>
+</body>
+
+</html>

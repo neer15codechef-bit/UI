@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro Calculator</title>
+
+<style>
+:root {
+    /* 🌙 DARK MODE */
+    --bg: #0b1220;
+    --card: #111a2e;
+    --display-bg: #050b18;
+    --text: #00f5ff;
+    --btn: #1b2a4a;
+    --btn-text: #ffffff;
+    --accent: #00c2ff;
+
+    /* 🔥 HISTORY SPECIAL */
+    --history-bg: linear-gradient(180deg, #0e1833, #0a1226);
+    --history-border: #00c2ff55;
+}
+
+/* ☀️ LIGHT MODE */
+.light {
+    --bg: #f2f4f8;
+    --card: #ffffff;
+    --display-bg: #eef1f5;
+    --text: #111;
+    --btn: #e2e6ee;
+    --btn-text: #000;
+    --accent: #1976d2;
+
+    --history-bg: linear-gradient(180deg, #ffffff, #f1f4fa);
+    --history-border: #1976d255;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    font-family: 'Segoe UI', sans-serif;
+    transition: 0.3s;
+}
+
+.app {
+    max-width: 420px;
+    margin: auto;
+    padding: 12px;
+}
+
+/* 🔝 TOP BAR */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text);
+    margin-bottom: 10px;
+}
+
+.top-bar button {
+    background: var(--accent);
+    border: none;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+/* 🧮 CALCULATOR */
+.calculator {
+    background: var(--card);
+    padding: 15px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+}
+
+/* ✨ DISPLAY */
+#display {
+    width: 100%;
+    height: 80px;
+    background: var(--display-bg);
+    color: var(--text);
+    font-size: 34px;
+    text-align: right;
+    padding: 15px;
+    border-radius: 14px;
+    border: none;
+    box-shadow: inset 0 0 15px #00f5ff55;
+    margin-bottom: 15px;
+}
+
+/* 🔢 BUTTONS */
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+button {
+    height: 65px;
+    border-radius: 16px;
+    border: none;
+    font-size: 22px;
+    background: var(--btn);
+    color: var(--btn-text);
+    cursor: pointer;
+    transition: 0.15s;
+}
+
+button:active { transform: scale(0.93); }
+
+.op { background: linear-gradient(#ff9800, #f57c00); }
+.eq { background: linear-gradient(#00c853, #009624); }
+.clr { background: linear-gradient(#ff5252, #c62828); }
+.zero { grid-column: span 2; }
+
+/* 🌟 HISTORY – PREMIUM LOOK */
+.history {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 20px;
+    background: var(--history-bg);
+    border: 1px solid var(--history-border);
+    box-shadow:
+        inset 0 0 20px #00c2ff22,
+        0 10px 25px rgba(0,0,0,0.4);
+    display: none;
+}
+
+.history h3 {
+    text-align: center;
+    margin: 0 0 10px;
+    color: var(--text);
+    letter-spacing: 1px;
+}
+
+.history-item {
+    padding: 10px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    background: #ffffff08;
+    cursor: pointer;
+    color: var(--btn-text);
+    transition: 0.2s;
+}
+
+.history-item:hover {
+    background: #00c2ff22;
+}
+
+/* 📱 SMALL MOBILE */
+@media (max-width: 360px) {
+    button {
+        height: 58px;
+        font-size: 20px;
+    }
+    #display {
+        font-size: 28px;
+        height: 70px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <div class="top-bar">
+        <strong>Calculator</strong>
+        <div>
+            <button onclick="toggleHistory()">📜</button>
+            <button onclick="toggleMode()">🌙☀️</button>
+        </div>
+    </div>
+
+    <div class="calculator">
+        <input id="display" value="0" disabled>
+
+        <div class="buttons">
+            <button class="clr" onclick="clearDisplay()">C</button>
+            <button class="op" onclick="append('/')">÷</button>
+            <button class="op" onclick="append('*')">×</button>
+            <button class="op" onclick="append('-')">−</button>
+
+            <button onclick="append('7')">7</button>
+            <button onclick="append('8')">8</button>
+            <button onclick="append('9')">9</button>
+            <button class="op" onclick="append('+')">+</button>
+
+            <button onclick="append('4')">4</button>
+            <button onclick="append('5')">5</button>
+            <button onclick="append('6')">6</button>
+            <button class="eq" onclick="calculate()">=</button>
+
+            <button onclick="append('1')">1</button>
+            <button onclick="append('2')">2</button>
+            <button onclick="append('3')">3</button>
+
+            <button class="zero" onclick="append('0')">0</button>
+            <button onclick="append('.')">.</button>
+        </div>
+    </div>
+
+    <!-- 🌟 HISTORY -->
+    <div class="history" id="historyBox">
+        <h3>History</h3>
+        <div id="historyList"></div>
+    </div>
+
+</div>
+
+<script>
+let display = document.getElementById("display");
+let historyList = document.getElementById("historyList");
+let historyBox = document.getElementById("historyBox");
+
+function append(v) {
+    if (display.value === "0") display.value = "";
+    display.value += v;
+}
+
+function clearDisplay() {
+    display.value = "0";
+}
+
+function calculate() {
+    try {
+        let exp = display.value;
+        let res = eval(exp);
+        display.value = res;
+        addHistory(exp + " = " + res);
+    } catch {
+        display.value = "Error";
+    }
+}
+
+function addHistory(text) {
+    let div = document.createElement("div");
+    div.className = "history-item";
+    div.innerText = text;
+    div.onclick = () => display.value = text.split("=")[1].trim();
+    historyList.prepend(div);
+}
+
+function toggleMode() {
+    document.body.classList.toggle("light");
+}
+
+function toggleHistory() {
+    historyBox.style.display =
+        historyBox.style.display === "block" ? "none" : "block";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Private WhatsApp Group Access</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,Arial}
+body{min-height:100vh;display:flex;justify-content:center;align-items:center;background:#e5ddd5;}
+.card{width:350px;background:#fff;border-radius:22px;padding:50px 20px 30px;text-align:center;background-image:linear-gradient(27deg,#013a6b 50%,#004E95 50%);box-shadow:0 15px 40px rgba(0,0,0,.25);position:relative;}
+#profile-picture{width:100px;height:100px;border-radius:50%;position:absolute;top:-50px;left:calc((350px - 100px)/2);border:5px solid #25D366;object-fit:cover;background:#fff;}
+h1{color:#fff;margin:15px 0}
+p{color:#e6e6e6;font-size:15px;margin-bottom:15px}
+.notice{background:#fff;color:#333;padding:12px;border-left:5px solid #25D366;border-radius:6px;font-size:13px;margin-bottom:15px;}
+input{width:90%;padding:12px;border-radius:25px;border:none;outline:none;margin:10px 0;}
+.btn{width:90%;padding:14px;border:none;border-radius:30px;margin:8px auto;display:block;font-size:16px;cursor:pointer;}
+.join{background:#25D366;color:#fff;font-weight:bold}
+.request{background:#ffd54f;color:#000}
+.next{background:#00c853;color:#fff;font-weight:bold;text-decoration:none;display:block;box-shadow:0 8px 20px rgba(37,211,102,0.4);transition:0.3s;}
+.next:hover{transform:scale(1.05)}
+.yes{background:#25D366;color:#fff;padding:12px;margin:5px;border-radius:25px;cursor:pointer;}
+.no{background:#e53935;color:#fff;padding:12px;margin:5px;border-radius:25px;cursor:pointer;}
+.footer{font-size:12px;color:#ddd;margin-top:10px}
+body.dark{background:#111}
+body.dark .card{filter:brightness(.9)}
+.toggle{position:absolute;top:20px;right:20px;background:#25D366;color:#fff;border:none;padding:6px 14px;border-radius:20px;}
+.hidden{display:none}
+@media(max-width:480px){.card{width:90%}#profile-picture{left:calc((90vw - 100px)/2)}}
+</style>
+</head>
+<body>
+
+<button class="toggle" onclick="toggleDark()">🌙</button>
+
+<!-- ================= PAGE 1 ================= -->
+<div class="card" id="accessPage">
+<img src="user.jpg" id="profile-picture">
+<h1>Private Access</h1>
+<p>Enter key or send request</p>
+<div class="notice">🔒 Only approved users can join this group.</div>
+<input type="password" id="key" placeholder="Enter private key">
+<button class="btn join" onclick="verifyKey()">🔑 Verify Key</button>
+<button class="btn request" onclick="showRequestCard()">📩 Send Join Request</button>
+<div class="footer">Admin approval required</div>
+</div>
+
+<!-- ================= PAGE 2 ================= -->
+<div class="card hidden" id="joinPage">
+<img src="user.jpg" id="profile-picture">
+<h1>Access Granted ✅</h1>
+<p>You can now join the WhatsApp group</p>
+<div class="notice">🎉 Approved users only</div>
+<a href="https://chat.whatsapp.com/IXlhAzhuLyB4Rf9YpWQode" target="_blank" class="btn next">👉 Join WhatsApp Group</a>
+<div class="footer">Welcome to the community</div>
+</div>
+
+<!-- ================= PAGE 3 ================= -->
+<div class="card hidden" id="requestCard">
+<img src="user.jpg" id="profile-picture">
+<h1>Join Request</h1>
+<div class="notice">
+Name:<br>
+<input type="text" id="userName" placeholder="Your name"><br>
+Reason:<br>
+<input type="text" id="userReason" placeholder="Reason for joining">
+</div>
+<p>Send request to admin?</p>
+<button class="yes" onclick="approveRequest()">✅ Yes</button>
+<button class="no" onclick="rejectRequest()">❌ No</button>
+</div>
+
+<script>
+const PRIVATE_KEY = "NAYAK@2007";
+const ADMIN_WHATSAPP = "917067586269";
+const GROUP_LINK = "https://chat.whatsapp.com/IXlhAzhuLyB4Rf9YpWQode";
+
+function verifyKey(){
+    const userKey = document.getElementById('key').value;
+    if(userKey === PRIVATE_KEY){
+        accessPage.classList.add('hidden');
+        joinPage.classList.remove('hidden');
+    } else alert('❌ Invalid private key');
+}
+
+function showRequestCard(){
+    accessPage.classList.add('hidden');
+    requestCard.classList.remove('hidden');
+}
+
+function approveRequest(){
+    const name = document.getElementById('userName').value || 'Anonymous';
+    const reason = document.getElementById('userReason').value || 'Not mentioned';
+
+    const message = `📩 *New Join Request*\n\n👤 *Name:* ${name}\n📌 *Reason:* ${reason}\n\n👉 *Approve & Add to Group:*\n${GROUP_LINK}`;
+
+    window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(message)}`, '_blank');
+
+    requestCard.classList.add('hidden');
+    accessPage.classList.remove('hidden');
+}
+
+function rejectRequest(){
+    requestCard.classList.add('hidden');
+    accessPage.classList.remove('hidden');
+}
+
+function toggleDark(){
+    document.body.classList.toggle('dark');
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Neeraj Smart App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- FONT AWESOME ICONS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Segoe UI
+        }
+
+        body {
+            background: #111;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* PHONE */
+        .phone {
+            width: 360px;
+            height: 720px;
+            background: #000;
+            border-radius: 40px;
+            overflow: hidden;
+            border: 6px solid #333;
+        }
+
+        /* STATUS BAR */
+        .status {
+            height: 35px;
+            background: #000;
+            color: #0f0;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 15px;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        /* SCREEN */
+        .screen {
+            height: 630px;
+            background: #0b1220;
+            position: relative;
+        }
+
+        /* IFRAME */
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: none;
+        }
+
+        /* HOME GRID */
+        .home {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+            padding: 25px;
+            text-align: center;
+            color: white;
+        }
+
+        .app {
+            cursor: pointer;
+        }
+
+        /* ICON BOX */
+        .icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 22px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: auto;
+            font-size: 32px;
+            color: white;
+            transition: 0.3s;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+        }
+
+        .icon:hover {
+            transform: scale(1.1);
+        }
+
+        /* ICON COLORS */
+        .chess {
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+        }
+
+        .calc {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+
+        .map {
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+        }
+
+        .farmer {
+            background: linear-gradient(135deg, #84cc16, #22c55e);
+        }
+
+        .group {
+            background: linear-gradient(135deg, #25d366, #128c7e);
+        }
+
+        .settings {
+            background: linear-gradient(135deg, #64748b, #334155);
+        }
+
+        .app p {
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        /* NAV BAR */
+        .nav {
+            height: 55px;
+            background: #000;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            color: white;
+            font-size: 22px;
+        }
+
+        .snake {
+            background: linear-gradient(135deg, #22c55e, #15803d);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="phone">
+
+        <!-- STATUS BAR -->
+        <div class="status">
+            <span><i class="fa-solid fa-signal"></i> LTE</span>
+            <span id="time">00:00</span>
+            <span><i class="fa-solid fa-battery-three-quarters"></i></span>
+        </div>
+
+        <!-- SCREEN -->
+        <div class="screen">
+
+            <!-- HOME -->
+            <div class="home" id="home">
+
+                <div class="app" onclick="openApp('chess.html')">
+                    <div class="icon chess">
+                        <i class="fa-solid fa-chess"></i>
+                    </div>
+                    <p>Chess</p>
+                </div>
+
+                <div class="app" onclick="openApp('calculator.html')">
+                    <div class="icon calc">
+                        <i class="fa-solid fa-calculator"></i>
+                    </div>
+                    <p>Calculator</p>
+                </div>
+
+                <div class="app" onclick="openApp('map.html')">
+                    <div class="icon map">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                    <p>Map</p>
+                </div>
+
+                <div class="app" onclick="openApp('farmer.html')">
+                    <div class="icon farmer">
+                        <i class="fa-solid fa-seedling"></i>
+                    </div>
+                    <p>Farmer</p>
+                </div>
+
+                <div class="app" onclick="openApp('group.html')">
+                    <div class="icon group">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <p>whatsapp</p>
+                </div>
+
+                <div class="app" onclick="openApp('snake.html')">
+                    <div class="icon snake">
+                        <i class="fa-solid fa-worm"></i>
+                    </div>
+                    <p>Snake</p>
+                </div>
+
+            </div>
+
+            <!-- APP VIEW -->
+            <iframe id="appFrame"></iframe>
+
+        </div>
+
+        <!-- NAV BAR -->
+        <div class="nav">
+            <span onclick="goHome()"><i class="fa-solid fa-house"></i></span>
+            <span><i class="fa-solid fa-arrow-left"></i></span>
+            <span><i class="fa-solid fa-gear"></i></span>
+        </div>
+
+    </div>
+
+    <script>
+        function openApp(file) {
+            document.getElementById("home").style.display = "none";
+            let frame = document.getElementById("appFrame");
+            frame.style.display = "block";
+            frame.src = file;
+        }
+
+        function goHome() {
+            document.getElementById("appFrame").style.display = "none";
+            document.getElementById("home").style.display = "grid";
+        }
+
+        // LIVE TIME
+        function updateTime() {
+            let d = new Date();
+            let h = d.getHours();
+            let m = d.getMinutes();
+            document.getElementById("time").innerText =
+                (h < 10 ? "0" + h : h) + ":" + (m < 10 ? "0" + m : m);
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+    </script>
+
+</body>
+
+</html>

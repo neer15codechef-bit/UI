@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Level Complete!</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background: #111;
+      color: #0f0;
+      font-family: sans-serif;
+      text-align: center;
+    }
+
+    .card {
+      background: #111;
+      color: white;
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(0, 255, 200, 0.8);
+      animation: pop 1s ease;
+    }
+
+    h1 {
+      font-size: 48px;
+      color: #00ff99;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 20px;
+      margin-bottom: 25px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin-top: 20px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      background: #0f0;
+      color: #000;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #00cc77;
+      transform: scale(1.1);
+    }
+
+    @keyframes pop {
+      from {
+        transform: scale(0);
+        opacity: 0
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>🎉 Level Complete! 🎉</h1>
+    <p>WELCOME NEXT LEVEL</p><br>
+    <button onclick="nextLevel()">Next Level</button>
+  </div>
+  <script>
+    function nextLevel() {
+      window.location.href = "snake.html";
+    }
+  </script>
+</body>
+
+</html>
